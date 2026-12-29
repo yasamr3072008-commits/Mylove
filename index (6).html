@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>love you my babyyyy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#ff8fb1;--gold:#f3c892;--card:#f6efe9;--ink:#2c161d;--serif:'Playfair Display',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,sans-serif;background:radial-gradient(circle at top,#4d132b,#1d0610 60%,#14030b) fixed;color:#fff;min-height:100vh;overflow-x:hidden;line-height:1.7}
+h1,h2{font-family:var(--serif);line-height:1.25}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+section,#lock{display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 22px}
+#lock{position:fixed;inset:0;justify-content:center;background:radial-gradient(circle,#4b1229,#1c050f 75%);z-index:10;transition:opacity .6s,visibility .6s}
+#lock.open{opacity:0;visibility:hidden}
+.heart{font-size:64px;color:var(--accent);animation:beat 1.2s infinite}
+@keyframes beat{15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+input{width:220px;text-align:center;padding:12px;margin:18px 0 12px;border-radius:30px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;letter-spacing:4px}
+.btn{border:0;border-radius:30px;padding:11px 30px;background:var(--accent);color:var(--ink);font-weight:500}
+.ghost{background:#ffffff1f;color:#fff}
+#music{position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff44;background:#ffffff18;color:#fff;z-index:20}
+h1{font-size:clamp(2.2rem,10vw,4rem)}
+h2{font-size:1.7rem;margin-bottom:24px}
+#count{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:28px}
+#count b{display:block;font:700 2rem var(--serif);color:var(--gold);min-width:2ch}
+.paper{background:var(--card);color:var(--ink);max-width:520px;width:100%;padding:32px 26px;border-radius:6px 28px;font-family:var(--serif);font-size:1.08rem;text-align:left;min-height:240px;white-space:pre-line;box-shadow:0 20px 50px #0008}
+.photos{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+figure{background:var(--card);color:var(--ink);padding:10px 10px 6px;width:200px;rotate:-4deg;font-family:var(--serif)}
+figure:nth-child(even){rotate:3deg}
+figure div{height:270px;background:linear-gradient(135deg,#ff8fb1,#f3c892) center/cover;display:grid;place-items:center;font-size:40px}
+.reasons{display:grid;gap:12px;width:100%;max-width:420px}
+.reasons button{padding:18px;border-radius:16px;border:1px dashed #ff8fb188;background:none;color:#fff}
+.reasons button.on{background:var(--card);color:var(--ink);border-style:solid;font-family:var(--serif)}
+.choice{display:flex;gap:16px;margin-top:8px}
+#no{transition:translate .2s}
+.fall{position:fixed;top:-30px;color:var(--accent);pointer-events:none;z-index:15;animation:fall linear forwards}
+@keyframes fall{to{translate:0 110vh;rotate:360deg}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}}
+</style>
+</head>
+<body>
+<button id="music" aria-label="Play or pause music">♪</button>
+
+<div id="lock">
+  <div class="heart">♥</div>
+  <h1>My love</h1>
+  <p>Enter our secret code to open it</p>
+  <input id="pass" type="password" inputmode="numeric" placeholder="••••" maxlength="4" aria-label="Secret code">
+  <button class="btn" id="unlock">Open my heart</button>
+  <p id="msg" role="status"></p>
+</div>
+
+<main>
+  <section>
+    <h1 id="name"></h1>
+    <p>We've been us for</p>
+    <div id="count"></div>
+  </section>
+  <section><h2>A letter for you</h2><div class="paper" id="letter"></div></section>
+  <section><h2>Our moments</h2><div class="photos" id="photos"></div></section>
+  <section><h2>Why I love you</h2><div class="reasons" id="reasons"></div></section>
+  <section>
+    <h2 id="question">Will you stay with me forever?</h2>
+    <div class="choice"><button class="btn" id="yes">Yes</button><button class="btn ghost" id="no">No</button></div>
+  </section>
+</main>
+
+<script>
+/* ====== عدّل بياناتك هنا بس ====== */
+const CONFIG = {
+  password: "1234",
+  name: "My Baby",
+  since: "2007-08-01T00:00:00",
+  music: "song.mp3",
+  letter: "My love,\n\nEvery day with you feels like my favorite one.\nYou make the ordinary things soft and bright.\nThank you for being my home.\n\nForever yours ♥",
+  photos: [
+    {src: "1.jpg", caption: "Beach days"},
+    {src: "2.jpg", caption: "Our night out"},
+    {src: "3.jpg", caption: "Just us"},
+    {src: "4.jpg", caption: "Close to you"},
+    {src: "5.jpg", caption: "Still smiling"}
+  ],
+  reasons: ["Your laugh fixes my whole day", "You listen, even to my silly stories", "You believe in me", "You're just you"]
+};
+
+const $ = id => document.getElementById(id);
+const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+$("name").textContent = CONFIG.name;
+
+CONFIG.photos.forEach(p => {
+  const f = make("figure", ""), img = make("div", p.src ? "" : "♥");
+  if (p.src) img.style.backgroundImage = `url("${p.src}")`;
+  f.append(img, make("figcaption", p.caption));
+  $("photos").append(f);
+});
+
+CONFIG.reasons.forEach(r => {
+  const b = make("button", "Tap to open ♥");
+  b.onclick = () => { b.textContent = r; b.className = "on"; burst(6); };
+  $("reasons").append(b);
+});
+
+function tick() {
+  const now = new Date(), start = new Date(CONFIG.since), mark = new Date(start);
+  let years = now.getFullYear() - start.getFullYear();
+  mark.setFullYear(start.getFullYear() + years);
+  if (mark > now) mark.setFullYear(start.getFullYear() + --years);
+  let s = Math.floor((now - mark) / 1000);
+  const parts = [["days", 86400], ["hours", 3600], ["mins", 60], ["secs", 1]].map(([label, size]) => {
+    const v = Math.floor(s / size); s %= size; return [label, v];
+  });
+  $("count").innerHTML = [["years", years], ...parts].map(([label, v]) => `<div><b>${v}</b>${label}</div>`).join("");
+}
+tick(); setInterval(tick, 1000);
+
+function burst(n) {
+  for (let i = 0; i < n; i++) {
+    const h = make("span", "♥"); h.className = "fall";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 12 + Math.random() * 20 + "px";
+    h.style.animationDuration = 3 + Math.random() * 4 + "s";
+    h.onanimationend = () => h.remove();
+    document.body.append(h);
+  }
+}
+
+/* music */
+let playing = false, ctx, timer, step = 0;
+const song = CONFIG.music ? new Audio(CONFIG.music) : null;
+if (song) song.loop = true;
+const notes = [261.6, 329.6, 392, 523.3, 440, 349.2, 392, 329.6];
+function note() {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.frequency.value = notes[step++ % notes.length];
+  g.gain.setValueAtTime(0.08, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.2);
+}
+function setMusic(on) {
+  playing = on; $("music").textContent = on ? "❚❚" : "♪";
+  clearInterval(timer);
+  if (song) { on ? song.play().catch(() => setMusic(false)) : song.pause(); return; }
+  if (!on) return;
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume(); note(); timer = setInterval(note, 500);
+}
+$("music").onclick = () => setMusic(!playing);
+
+/* lock */
+let opened = false;
+function type(i = 0) {
+  $("letter").textContent = CONFIG.letter.slice(0, i);
+  if (i < CONFIG.letter.length) setTimeout(type, 45, i + 1);
+}
+
+function unlock() {
+  if ($("pass").value !== CONFIG.password) {
+    $("msg").textContent = "Not that one, try our code again";
+    $("lock").classList.remove("shake"); void $("lock").offsetWidth; $("lock").classList.add("shake");
+    return;
+  }
+  opened = true; $("lock").classList.add("open");
+  document.querySelector("main").inert = false;
+  const el = $("letter"); // يبدأ الكتابة لما الجواب يظهر
+  const wait = setInterval(() => {
+    if (el.textContent) return clearInterval(wait);
+    if (el.getBoundingClientRect().top < innerHeight * .8) { clearInterval(wait); type(); }
+  }, 300);
+  setMusic(true); burst(35);
+}
+document.querySelector("main").inert = true;
+$("unlock").onclick = unlock;
+$("pass").onkeydown = e => { if (e.key === "Enter") unlock(); };
+
+/* yes / no */
+let dodges = 0;
+function dodge() {
+  if (dodges++ > 6) { $("no").hidden = true; return; }
+  $("no").style.translate = `${Math.random() * 160 - 80}px ${Math.random() * 120 - 40}px`;
+}
+$("no").onpointerenter = dodge;
+$("no").onclick = dodge;
+$("yes").onclick = () => { $("question").textContent = "I knew it. I love you ♥"; $("no").hidden = true; burst(80); };
+</script>
+</body>
+</html>
